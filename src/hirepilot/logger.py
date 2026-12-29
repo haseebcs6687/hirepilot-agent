@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import logging
 import sys
-from typing import Optional
 
 
-def setup_logging(level: Optional[str] = None) -> logging.Logger:
+def setup_logging(level: str | None = None) -> logging.Logger:
     """Configure and return root logger for HirePilot."""
     log_level = (level or "INFO").upper()
     numeric_level = getattr(logging, log_level, logging.INFO)

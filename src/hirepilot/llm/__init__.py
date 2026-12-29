@@ -7,8 +7,8 @@ from hirepilot.llm.exceptions import (
     ProviderUnavailableError,
     RateLimitError,
 )
-from hirepilot.llm.fallback import FallbackLLMProvider
 from hirepilot.llm.factory import get_llm_provider
+from hirepilot.llm.fallback import FallbackLLMProvider
 from hirepilot.llm.gemini import GeminiProvider
 from hirepilot.llm.groq import GroqProvider
 from hirepilot.llm.mock import MockLLMProvider

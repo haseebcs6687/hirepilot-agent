@@ -1,6 +1,7 @@
 """Unit tests for SQLite database schema, constraints, and models."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -14,7 +15,6 @@ from hirepilot.db.models import (
     EmailFound,
     FollowUp,
     Person,
-    Reply,
     Run,
     SentEmail,
     Setting,
@@ -128,7 +128,7 @@ def test_draft_to_sent_and_followup_flow(db_session):
         subject=draft.subject,
         body_plain=draft.body_plain,
         message_id="msg_123456",
-        sent_at=datetime.now(timezone.utc),
+        sent_at=datetime.now(UTC),
     )
     db_session.add(sent)
     db_session.commit()

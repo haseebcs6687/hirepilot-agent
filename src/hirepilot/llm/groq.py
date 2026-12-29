@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, NoReturn
+
 import httpx
 
 from hirepilot.llm.base import LLMMessage, LLMProvider, LLMResponse
@@ -25,11 +26,11 @@ class GroqProvider(LLMProvider):
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: str = "llama-3.3-70b-versatile",
+        api_key: str | None = None,
+        model: str = "openai/gpt-oss-120b",
         rpm_limit: int = 30,
         timeout_seconds: float = 30.0,
-        rate_limiter: Optional[SlidingWindowRateLimiter] = None,
+        rate_limiter: SlidingWindowRateLimiter | None = None,
     ) -> None:
         limiter = rate_limiter or SlidingWindowRateLimiter(max_requests=rpm_limit)
         super().__init__(name="groq", model=model, rate_limiter=limiter)
@@ -46,7 +47,7 @@ class GroqProvider(LLMProvider):
             "model": self.model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
             "temperature": temperature,
-            "max_tokens": max_tokens,
+            "max_completion_tokens": max_tokens,
         }
 
     def _parse_response(self, data: dict[str, Any]) -> LLMResponse:
@@ -56,7 +57,10 @@ class GroqProvider(LLMProvider):
                 raise LLMError("Groq returned empty choices list", provider=self.name)
 
             message = choices[0].get("message", {})
-            text = message.get("content", "")
+            text = message.get("content") or ""
+            if not text.strip():
+                reason = choices[0].get("finish_reason", "unknown")
+                raise LLMError(f"Groq returned no text (finish_reason={reason})", provider=self.name)
 
             raw_usage = data.get("usage", {})
             usage = {
@@ -77,7 +81,7 @@ class GroqProvider(LLMProvider):
                 raise
             raise LLMError(f"Failed to parse Groq response: {e}", provider=self.name) from e
 
-    def _handle_http_error(self, exc: httpx.HTTPStatusError) -> None:
+    def _handle_http_error(self, exc: httpx.HTTPStatusError) -> NoReturn:
         status = exc.response.status_code
         error_text = exc.response.text
         logger.warning("Groq HTTP error %d: %s", status, error_text)

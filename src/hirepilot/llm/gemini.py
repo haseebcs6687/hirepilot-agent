@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, NoReturn
+
 import httpx
 
 from hirepilot.llm.base import LLMMessage, LLMProvider, LLMResponse
@@ -25,11 +26,11 @@ class GeminiProvider(LLMProvider):
 
     def __init__(
         self,
-        api_key: Optional[str] = None,
-        model: str = "gemini-1.5-flash",
+        api_key: str | None = None,
+        model: str = "gemini-3.8-flash",
         rpm_limit: int = 15,
         timeout_seconds: float = 30.0,
-        rate_limiter: Optional[SlidingWindowRateLimiter] = None,
+        rate_limiter: SlidingWindowRateLimiter | None = None,
     ) -> None:
         limiter = rate_limiter or SlidingWindowRateLimiter(max_requests=rpm_limit)
         super().__init__(name="gemini", model=model, rate_limiter=limiter)
@@ -76,6 +77,10 @@ class GeminiProvider(LLMProvider):
             content_parts = candidates[0].get("content", {}).get("parts", [])
             text = "".join(part.get("text", "") for part in content_parts)
 
+            if not text.strip():
+                reason = candidates[0].get("finishReason", "unknown")
+                raise LLMError(f"Gemini returned no text (finishReason={reason})", provider=self.name)
+
             usage_metadata = data.get("usageMetadata", {})
             usage = {
                 "prompt_tokens": usage_metadata.get("promptTokenCount", 0),
@@ -95,7 +100,7 @@ class GeminiProvider(LLMProvider):
                 raise
             raise LLMError(f"Failed to parse Gemini response: {e}", provider=self.name) from e
 
-    def _handle_http_error(self, exc: httpx.HTTPStatusError) -> None:
+    def _handle_http_error(self, exc: httpx.HTTPStatusError) -> NoReturn:
         status = exc.response.status_code
         error_text = exc.response.text
         logger.warning("Gemini HTTP error %d: %s", status, error_text)
@@ -122,11 +127,13 @@ class GeminiProvider(LLMProvider):
 
         msg_list = self._normalize_messages(messages)
         payload = self._prepare_payload(msg_list, temperature, max_tokens)
-        url = f"{self.BASE_URL}/{self.model}:generateContent?key={self.api_key}"
+        url = f"{self.BASE_URL}/{self.model}:generateContent"
+        # Sent as a header so the key never appears in a URL that gets logged.
+        headers = {"x-goog-api-key": self.api_key}
 
         try:
             with httpx.Client(timeout=self.timeout_seconds) as client:
-                res = client.post(url, json=payload)
+                res = client.post(url, headers=headers, json=payload)
                 res.raise_for_status()
                 return self._parse_response(res.json())
         except httpx.HTTPStatusError as exc:
@@ -153,11 +160,13 @@ class GeminiProvider(LLMProvider):
 
         msg_list = self._normalize_messages(messages)
         payload = self._prepare_payload(msg_list, temperature, max_tokens)
-        url = f"{self.BASE_URL}/{self.model}:generateContent?key={self.api_key}"
+        url = f"{self.BASE_URL}/{self.model}:generateContent"
+        # Sent as a header so the key never appears in a URL that gets logged.
+        headers = {"x-goog-api-key": self.api_key}
 
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-                res = await client.post(url, json=payload)
+                res = await client.post(url, headers=headers, json=payload)
                 res.raise_for_status()
                 return self._parse_response(res.json())
         except httpx.HTTPStatusError as exc:

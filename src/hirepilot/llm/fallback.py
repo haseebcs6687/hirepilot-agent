@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any, Optional
+from typing import Any
 
 from hirepilot.llm.base import LLMMessage, LLMProvider, LLMResponse
 from hirepilot.llm.exceptions import (
@@ -24,7 +24,7 @@ class FallbackLLMProvider(LLMProvider):
     def __init__(
         self,
         primary: LLMProvider,
-        fallback: Optional[LLMProvider] = None,
+        fallback: LLMProvider | None = None,
         max_retries: int = 2,
         retry_delay_seconds: float = 1.0,
     ) -> None:

@@ -17,8 +17,8 @@ This document logs all fundamental technical decisions, design choices, trade-of
 - **Context**: The product must run exclusively on free tools without paid API subscriptions. Free tier APIs have strict rate limits (e.g. Gemini AI Studio allows 15 requests per minute; Groq allows 30 requests per minute) and occasional outages.
 - **Decision**:
   - Implement a provider-agnostic `LLMProvider` interface.
-  - Primary provider: Google Gemini (`gemini-1.5-flash`).
-  - Fallback provider: Groq (`llama-3.3-70b-versatile`).
+  - Primary provider: Google Gemini (`gemini-3.8-flash`, then `gemini-3.5-flash-lite`).
+  - Fallback provider: Groq (`openai/gpt-oss-120b`), only when a key is set.
   - Implement a `SlidingWindowRateLimiter` to proactively pace requests within RPM limits.
   - Wrap both in `FallbackLLMProvider` which handles retries on transient errors and automatically fails over from Gemini to Groq on 429 quota exhaustion or service unavailability.
 - **Consequences**: Completely free operation with high resilience and reliability. Zero downtime when one provider exhausts rate limits.
