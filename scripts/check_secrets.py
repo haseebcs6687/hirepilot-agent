@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
-from pathlib import Path
 
 # Paths or patterns that must never be staged
 FORBIDDEN_PATH_PATTERNS = [
@@ -32,8 +31,13 @@ SUSPICIOUS_CONTENT_PATTERNS = [
     (r"sk-[a-zA-Z0-9]{40,}", "Generic Secret Key / OpenAI Key"),
     (r"-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----", "Private Key Header"),
     (
-        r"(?i)(api[_-]?key|secret[_-]?key|auth[_-]?token|access[_-]?token)\s*[:=]\s*['\"][0-9a-zA-Z\-_]{16,}['\"]",
+        r"(?i)(api[_-]?key|secret[_-]?key|auth[_-]?token|access[_-]?token)\s*[:=]\s*['\"][0-9a-zA-Z\-_.]{16,}['\"]",
         "Hardcoded Secret Assignment",
+    ),
+    (
+        # .env style, unquoted: GEMINI_API_KEY=... (a digit is required, so code is not flagged)
+        r"^(export\s+)?[A-Z0-9_]*(API_KEY|SECRET|TOKEN|PASSWORD)\s*=\s*(?=\S*\d)[A-Za-z0-9_\-.]{20,}$",
+        "Unquoted Secret Assignment",
     ),
 ]
 
@@ -48,9 +52,10 @@ ALLOWED_FILES = {
 def get_staged_files() -> list[str]:
     """Return a list of staged file paths."""
     res = subprocess.run(
-        ["git", "diff", "--cached", "--name-only", "--diff-filter=ACM"],
+        ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         check=True,
     )
     return [line.strip() for line in res.stdout.splitlines() if line.strip()]
@@ -83,7 +88,8 @@ def check_staged_content(staged_files: list[str]) -> list[str]:
         res = subprocess.run(
             ["git", "diff", "--cached", "-U0", "--", file_path],
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             check=True,
         )
         for line in res.stdout.splitlines():

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Optional
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,13 +29,16 @@ class Settings(BaseSettings):
     kill_switch: bool = Field(default=False, description="Master circuit breaker to halt all pipeline operations")
 
     # LLM Provider: Google Gemini (Primary)
-    gemini_api_key: Optional[str] = Field(default=None, description="Google Gemini API key")
-    gemini_model: str = Field(default="gemini-1.5-flash", description="Gemini model name")
+    gemini_api_key: str | None = Field(default=None, description="Google Gemini API key")
+    gemini_model: str = Field(default="gemini-3.8-flash", description="Gemini model name")
+    gemini_fallback_model: str = Field(
+        default="gemini-3.5-flash-lite", description="Gemini model used when the main one fails"
+    )
     gemini_rpm_limit: int = Field(default=15, description="Gemini free tier requests-per-minute limit")
 
     # LLM Provider: Groq (Fallback)
-    groq_api_key: Optional[str] = Field(default=None, description="Groq API key")
-    groq_model: str = Field(default="llama-3.3-70b-versatile", description="Groq model name")
+    groq_api_key: str | None = Field(default=None, description="Groq API key")
+    groq_model: str = Field(default="openai/gpt-oss-120b", description="Groq model name")
     groq_rpm_limit: int = Field(default=30, description="Groq free tier requests-per-minute limit")
 
     # Profile & Candidate Assets (in git-ignored private/ folder)
@@ -54,7 +56,7 @@ class Settings(BaseSettings):
     gmail_token_path: Path = Field(
         default=Path("private/token.json"), description="Path to Gmail OAuth token storage"
     )
-    gmail_sender_email: Optional[str] = Field(default=None, description="Sender Gmail address")
+    gmail_sender_email: str | None = Field(default=None, description="Sender Gmail address")
 
     # Deliverability & Safeguards
     daily_send_cap: int = Field(default=5, description="Maximum emails allowed to be sent per calendar day")

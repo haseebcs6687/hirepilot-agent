@@ -1,6 +1,7 @@
 """Unit tests for HirePilot LLM abstraction, rate limiter, and fallback."""
 
 import pytest
+
 from hirepilot.llm.base import LLMMessage
 from hirepilot.llm.exceptions import LLMError, RateLimitError
 from hirepilot.llm.fallback import FallbackLLMProvider

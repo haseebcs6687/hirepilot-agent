@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from hirepilot.llm.base import LLMMessage, LLMProvider, LLMResponse
 from hirepilot.llm.rate_limiter import SlidingWindowRateLimiter
@@ -16,9 +17,9 @@ class MockLLMProvider(LLMProvider):
         name: str = "mock",
         model: str = "mock-model-v1",
         default_response: str = "Mock generated content",
-        response_handler: Optional[Callable[[list[LLMMessage]], str]] = None,
+        response_handler: Callable[[list[LLMMessage]], str] | None = None,
         should_fail: bool = False,
-        failure_exception: Optional[Exception] = None,
+        failure_exception: Exception | None = None,
         rpm_limit: int = 100,
     ) -> None:
         super().__init__(name=name, model=model, rate_limiter=SlidingWindowRateLimiter(max_requests=rpm_limit))

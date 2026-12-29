@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import sys
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
+
 from hirepilot.db.models import Base, Setting
-from hirepilot.db.session import engine, get_db_session
+from hirepilot.db.session import engine
 from hirepilot.logger import get_logger
 
 logger = get_logger("db.init")

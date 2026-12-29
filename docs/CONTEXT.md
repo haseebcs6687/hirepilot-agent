@@ -1,5 +1,7 @@
 # HirePilot Context & Comprehensive Specification
 
+> Design notes for the intended product. Most of it is not built; see [PROGRESS.md](PROGRESS.md) for what exists.
+
 ## 1. Executive Summary & Product Goal
 
 HirePilot is an autonomous, local job-outreach agent engineered to run on the user's personal workstation. It transforms the job hunt from a manual, exhausting chore into an intelligent, background process.

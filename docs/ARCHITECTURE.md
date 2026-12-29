@@ -1,5 +1,7 @@
 # HirePilot System Architecture
 
+> Design notes for the intended product. Most of it is not built; see [PROGRESS.md](PROGRESS.md) for what exists.
+
 ```
 +-----------------------------------------------------------------------------------------+
 |                                        HIREPILOT                                        |

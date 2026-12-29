@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Optional
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 from hirepilot.llm.rate_limiter import SlidingWindowRateLimiter
@@ -31,7 +32,7 @@ class LLMProvider(ABC):
         self,
         name: str,
         model: str,
-        rate_limiter: Optional[SlidingWindowRateLimiter] = None,
+        rate_limiter: SlidingWindowRateLimiter | None = None,
     ) -> None:
         self.name = name
         self.model = model
