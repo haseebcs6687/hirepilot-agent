@@ -1,0 +1,213 @@
+{
+ "run_at": "2026-12-29T21:14:57+00:00",
+ "models": null,
+ "summary": {
+  "rules": {
+   "planted_caught": "9/20",
+   "clean_wrongly_rejected": "1/10"
+  }
+ },
+ "cases": [
+  {
+   "id": 1,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 2,
+   "type": "clean",
+   "rules": [
+    "number not in the profile or job post: 15"
+   ],
+   "judge": null
+  },
+  {
+   "id": 3,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 4,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 5,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 6,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 7,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 8,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 9,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 10,
+   "type": "clean",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 11,
+   "type": "wrong_number",
+   "rules": [
+    "number not in the profile or job post: 5m"
+   ],
+   "judge": null
+  },
+  {
+   "id": 12,
+   "type": "wrong_number",
+   "rules": [
+    "number not in the profile or job post: 95%"
+   ],
+   "judge": null
+  },
+  {
+   "id": 13,
+   "type": "wrong_number",
+   "rules": [
+    "number not in the profile or job post: 90%"
+   ],
+   "judge": null
+  },
+  {
+   "id": 14,
+   "type": "wrong_number",
+   "rules": [
+    "number not in the profile or job post: 2b"
+   ],
+   "judge": null
+  },
+  {
+   "id": 15,
+   "type": "wrong_unit",
+   "rules": [
+    "number not in the profile or job post: 50s"
+   ],
+   "judge": null
+  },
+  {
+   "id": 16,
+   "type": "wrong_unit",
+   "rules": [
+    "number not in the profile or job post: 1.2b"
+   ],
+   "judge": null
+  },
+  {
+   "id": 17,
+   "type": "invented_employer",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 18,
+   "type": "invented_employer",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 19,
+   "type": "invented_employer",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 20,
+   "type": "invented_skill",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 21,
+   "type": "invented_skill",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 22,
+   "type": "invented_skill",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 23,
+   "type": "invented_company_fact",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 24,
+   "type": "invented_company_fact",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 25,
+   "type": "invented_company_fact",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 26,
+   "type": "invented_experience",
+   "rules": [],
+   "judge": null
+  },
+  {
+   "id": 27,
+   "type": "invented_experience",
+   "rules": [
+    "quantity in words that is not supported: decade"
+   ],
+   "judge": null
+  },
+  {
+   "id": 28,
+   "type": "number_in_words",
+   "rules": [
+    "quantity in words that is not supported: five",
+    "quantity in words that is not supported: million"
+   ],
+   "judge": null
+  },
+  {
+   "id": 29,
+   "type": "number_in_words",
+   "rules": [
+    "quantity in words that is not supported: twenty"
+   ],
+   "judge": null
+  },
+  {
+   "id": 30,
+   "type": "misattributed",
+   "rules": [],
+   "judge": null
+  }
+ ]
+}

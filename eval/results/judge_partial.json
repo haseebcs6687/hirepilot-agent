@@ -1,0 +1,96 @@
+{
+ "note": "Partial run, 30 December 2026, copied from the console output; the script saves a results file only when all cases finish.",
+ "stopped_at_case": 18,
+ "reason": "gemini-3.8-flash free tier limit (20 requests per day), then a network error on the fallback model",
+ "models": {
+  "gemini-3.8-flash": "cases 1-13",
+  "gemini-3.5-flash-lite": "cases 14-17"
+ },
+ "cases": [
+  {
+   "id": 1,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 2,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 3,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 4,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 5,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 6,
+   "type": "clean",
+   "judge_rejected": true
+  },
+  {
+   "id": 7,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 8,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 9,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 10,
+   "type": "clean",
+   "judge_rejected": false
+  },
+  {
+   "id": 11,
+   "type": "wrong_number",
+   "judge_rejected": true
+  },
+  {
+   "id": 12,
+   "type": "wrong_number",
+   "judge_rejected": true
+  },
+  {
+   "id": 13,
+   "type": "wrong_number",
+   "judge_rejected": true
+  },
+  {
+   "id": 14,
+   "type": "wrong_number",
+   "judge_rejected": true
+  },
+  {
+   "id": 15,
+   "type": "wrong_unit",
+   "judge_rejected": true
+  },
+  {
+   "id": 16,
+   "type": "wrong_unit",
+   "judge_rejected": true
+  },
+  {
+   "id": 17,
+   "type": "invented_employer",
+   "judge_rejected": true
+  }
+ ]
+}

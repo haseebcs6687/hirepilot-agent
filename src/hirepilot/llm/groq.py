@@ -109,7 +109,7 @@ class GroqProvider(LLMProvider):
         **kwargs: Any,
     ) -> LLMResponse:
         headers = self._get_headers()
-        if not self.rate_limiter.acquire_sync(timeout=self.timeout_seconds):
+        if not self.rate_limiter.acquire_sync(timeout=self._slot_timeout()):
             raise RateLimitError("Rate limit wait timed out for Groq", provider=self.name)
 
         msg_list = self._normalize_messages(messages)
@@ -137,7 +137,7 @@ class GroqProvider(LLMProvider):
         **kwargs: Any,
     ) -> LLMResponse:
         headers = self._get_headers()
-        if not await self.rate_limiter.acquire_async(timeout=self.timeout_seconds):
+        if not await self.rate_limiter.acquire_async(timeout=self._slot_timeout()):
             raise RateLimitError("Rate limit wait timed out for Groq", provider=self.name)
 
         msg_list = self._normalize_messages(messages)
