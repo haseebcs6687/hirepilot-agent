@@ -122,7 +122,7 @@ class GeminiProvider(LLMProvider):
         if not self.api_key:
             raise AuthenticationError("Gemini API key is not configured.", provider=self.name)
 
-        if not self.rate_limiter.acquire_sync(timeout=self.timeout_seconds):
+        if not self.rate_limiter.acquire_sync(timeout=self._slot_timeout()):
             raise RateLimitError("Rate limit wait timed out for Gemini", provider=self.name)
 
         msg_list = self._normalize_messages(messages)
@@ -155,7 +155,7 @@ class GeminiProvider(LLMProvider):
         if not self.api_key:
             raise AuthenticationError("Gemini API key is not configured.", provider=self.name)
 
-        if not await self.rate_limiter.acquire_async(timeout=self.timeout_seconds):
+        if not await self.rate_limiter.acquire_async(timeout=self._slot_timeout()):
             raise RateLimitError("Rate limit wait timed out for Gemini", provider=self.name)
 
         msg_list = self._normalize_messages(messages)

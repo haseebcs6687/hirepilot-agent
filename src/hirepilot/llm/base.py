@@ -60,6 +60,10 @@ class LLMProvider(ABC):
         """Synchronously generate a completion."""
         pass
 
+    def _slot_timeout(self) -> float:
+        """Long enough for the oldest request to leave the rate-limit window."""
+        return self.rate_limiter.window_seconds + 1.0
+
     def _normalize_messages(self, messages: list[LLMMessage] | str) -> list[LLMMessage]:
         """Convert string prompt or message list into standard LLMMessage list."""
         if isinstance(messages, str):

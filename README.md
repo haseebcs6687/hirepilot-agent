@@ -5,21 +5,64 @@
 A local assistant for job outreach: it is meant to find companies that are hiring and **draft** an
 email for each, using only facts from your profile, for you to read and send yourself.
 
-> **Work in progress.** Only the foundation exists today. It does not find companies, write emails
-> or send anything yet.
+> **Work in progress.** Discovery and drafting work from the command line. There is no sending code:
+> you read each draft and send it yourself.
 
-## What exists
+## What works
 
-- A provider layer for LLM calls: Gemini, a lighter Gemini model as fallback, then Groq if you give
-  it a key, with retries and a per-minute rate limiter.
-- A SQLite schema for companies, people, drafts and outreach records (`hirepilot.db.models`).
-- Settings loaded from `.env`, and a pre-commit check that blocks keys and private files.
+- **Discovery** from the monthly Hacker News "Who is hiring?" thread (public API). Posts are matched
+  to the roles and proof point tags in your profile. A contact address is used only if the company
+  wrote it in the post; none is guessed.
+- **Drafts** built from at most two proof points from your profile, then a **fact check**. A draft
+  that fails is stored as rejected, with the reasons.
+- A provider layer (Gemini, a lighter Gemini model, then Groq if you give it a key) with retries and
+  a per-minute rate limiter, settings from `.env`, SQLite storage and a pre-commit secret check.
 
-## Planned, not built
+Not built: finding people, verifying addresses, sending, follow-ups, reply tracking, a dashboard.
 
-Company discovery, profile loading, draft writing with a fact check, and a command line are next.
-Finding people, verifying email addresses, sending, reply tracking and a dashboard are ideas in
-[docs/PROGRESS.md](docs/PROGRESS.md), not features.
+## Use
+
+```bash
+cp -r private.example private      # then edit private/profile.yaml with your real facts
+hirepilot discover --remote        # no key needed
+hirepilot companies
+hirepilot draft 1                  # calls a model
+hirepilot drafts
+hirepilot show 1
+```
+
+One run on 30 December 2026 with the example profile (`--limit 500`, without `--remote`): the December 2026 thread had 224 posts, 101
+matched, 92 new companies were saved and 44 of those had a contact address in the post. Matching is
+keyword counting, so expect loose matches.
+
+## What is sent to the model
+
+| Sent | Never sent |
+|---|---|
+| The two chosen proof points, target role titles, tone rules | Name, email, links, sign-off |
+| The job post, with email addresses removed | Your CV and writing samples (they are not read) |
+
+A draft is refused before any call if a proof point or tone rule contains your name, email or links.
+Your proof points are still facts about you, and Google may use content sent to the free Gemini API
+to improve its products, with human reviewers reading it ([terms](https://ai.google.dev/gemini-api/terms)).
+
+## Fact check
+
+1. **Rules** (no model): numbers and their units must appear in the proof points or the job post;
+   no links, placeholders or over-long text.
+2. **Judge** (second model call, only for drafts that pass the rules): lists claims that neither
+   source supports. An unreadable answer rejects the draft.
+
+Measured on 30 synthetic drafts in [`eval/`](eval/), 10 accurate and 20 with a planted false claim,
+written and committed before the checker:
+
+| Layer | False claims caught | Accurate drafts wrongly rejected |
+|---|---|---|
+| Rules only | 9 / 20 | 1 / 10 |
+
+The rules miss invented employers, skills and company news entirely; that is what the judge is for.
+The one false rejection was a proposed "15-minute chat". The same person wrote the cases and the
+checker, and 30 cases is a small set. **A passed draft can still be wrong. Read it.**
 
 ## Setup
 
@@ -39,15 +82,13 @@ pytest
 
 ## Privacy
 
-`.env`, `private/` and the database are git-ignored. Nothing in the current code sends your profile
-anywhere. Writing drafts will need a model, and what gets sent to it will be documented with that
-feature; note that Google may use content sent to the free Gemini API to improve its products, and
-reviewers may read it ([terms](https://ai.google.dev/gemini-api/terms)).
+`.env`, `private/` and the database are git-ignored. See "What is sent to the model" above.
 
 ## Limitations
 
-- No end-user feature yet.
-- No call to a real model is made by the tests; the providers are checked against stand-ins.
+- One source of companies, English-language keyword matching, no deduplication across renamed companies.
+- A database from an earlier version must be deleted (no migrations).
+- No call to a real model is made by the tests; they use stand-ins.
 - The secret check looks for common key shapes. It is a safety net, not a guarantee.
 
 ## Documentation

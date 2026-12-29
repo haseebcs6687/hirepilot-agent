@@ -83,7 +83,11 @@
 
 ---
 
-### Phase 1: Candidate Profiler & Company Discovery Engine (Upcoming)
+> **Update, December 2026.** Built: profile loading, discovery from the Hacker News hiring thread,
+> draft writing with a fact check, and a command line (no sending). The checklists below are the
+> original plan; most of their other items are not built.
+
+### Phase 1: Candidate Profiler & Company Discovery Engine (partly built)
 - [ ] Implement candidate profile loader (`hirepilot.profile`):
   - [ ] Parse `private/profile.yaml` and `private/cv.md`.
   - [ ] Extract and index candidate proof points and core skills.

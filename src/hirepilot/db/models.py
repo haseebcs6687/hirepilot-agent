@@ -34,6 +34,7 @@ class Company(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     domain: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
     website_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    contact_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     industry: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     stage: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -109,7 +110,8 @@ class Draft(Base):
     __tablename__ = "drafts"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    person_id: Mapped[int] = mapped_column(Integer, ForeignKey("people.id", ondelete="CASCADE"), nullable=False)
+    # Empty when the job post names no person: the draft then addresses the company team.
+    person_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("people.id", ondelete="CASCADE"), nullable=True)
     company_id: Mapped[int] = mapped_column(Integer, ForeignKey("companies.id", ondelete="CASCADE"), nullable=False, index=True)
     email_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("emails_found.id"), nullable=True)
     recipient_email: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -129,7 +131,7 @@ class Draft(Base):
 
     # Relationships
     company: Mapped[Company] = relationship("Company", back_populates="drafts")
-    person: Mapped[Person] = relationship("Person", back_populates="drafts")
+    person: Mapped[Person | None] = relationship("Person", back_populates="drafts")
     sent_email: Mapped[SentEmail | None] = relationship("SentEmail", back_populates="draft", uselist=False)
 
 

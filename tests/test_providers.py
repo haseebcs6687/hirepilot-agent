@@ -11,6 +11,7 @@ from hirepilot.config import Settings
 from hirepilot.llm.exceptions import LLMError
 from hirepilot.llm.factory import get_llm_provider
 from hirepilot.llm.gemini import GeminiProvider
+from hirepilot.llm.rate_limiter import SlidingWindowRateLimiter
 
 KEY = "stand-in-key-" + "1234567890"
 
@@ -64,3 +65,9 @@ def test_provider_chain_adds_groq_only_with_a_key():
     with_groq = get_llm_provider(Settings(_env_file=None, gemini_api_key="x", groq_api_key="y"))
     assert with_groq.fallback.model == "openai/gpt-oss-120b"
     assert with_groq.primary.fallback.model == "gemini-3.5-flash-lite"
+
+
+def test_a_full_rate_window_is_waited_out_not_failed(gemini):
+    gemini.rate_limiter = SlidingWindowRateLimiter(max_requests=1, window_seconds=0.5)
+    gemini.timeout_seconds = 0.1  # shorter than the window
+    assert [gemini.complete("a").content, gemini.complete("b").content] == ["ok", "ok"]
