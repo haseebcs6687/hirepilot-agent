@@ -60,7 +60,12 @@ written and committed before the checker:
 |---|---|---|
 | Rules only | 9 / 20 | 1 / 10 |
 
-The rules miss invented employers, skills and company news entirely; that is what the judge is for.
+The rules miss invented employers, skills and company news entirely; that is what the judge is for,
+and **the judge has not been measured on the full set**. A run on 30 December 2026 stopped after 17
+of the 30 cases at the free-tier daily limit ([partial record](eval/results/judge_partial.json)). In
+those cases it rejected 7 of 7 planted claims and 1 of 10 accurate drafts, but 6 of the 7 were wrong
+numbers or units, which the rules already catch. Of the 14 planted claims about employers, skills,
+experience, company news and the like, only 1 was judged.
 The one false rejection was a proposed "15-minute chat". The same person wrote the cases and the
 checker, and 30 cases is a small set. **A passed draft can still be wrong. Read it.**
 
@@ -88,7 +93,10 @@ pytest
 
 - One source of companies, English-language keyword matching, no deduplication across renamed companies.
 - A database from an earlier version must be deleted (no migrations).
-- No call to a real model is made by the tests; they use stand-ins.
+- No call to a real model is made by the tests; they use stand-ins. No draft written by a real model
+  has been reviewed yet.
+- A draft takes two model calls. The free tier allowed 20 requests a day on `gemini-3.8-flash` when
+  tried; after that the lighter model is used.
 - The secret check looks for common key shapes. It is a safety net, not a guarantee.
 
 ## Documentation
