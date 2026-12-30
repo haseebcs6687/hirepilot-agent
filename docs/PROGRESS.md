@@ -84,7 +84,7 @@
 ---
 
 > **Update, December 2026.** Built: profile loading, discovery from the Hacker News hiring thread,
-> draft writing with a fact check, and a command line (no sending). The checklists below are the
+> draft writing with a fact check, a command line and a local dashboard (no sending). The checklists below are the
 > original plan; most of their other items are not built.
 
 ### Phase 1: Candidate Profiler & Company Discovery Engine (partly built)

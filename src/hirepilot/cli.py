@@ -19,7 +19,7 @@ from hirepilot.llm.base import LLMProvider
 from hirepilot.llm.exceptions import LLMError
 from hirepilot.llm.factory import get_llm_provider
 from hirepilot.profile import ProfileError, load_profile
-from hirepilot.writer.draft import DraftError, write_draft
+from hirepilot.writer.draft import EDITED, DraftError, write_draft
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -33,6 +33,9 @@ def _parser() -> argparse.ArgumentParser:
     draft = commands.add_parser("draft", help="write a draft for one company (calls a model)")
     draft.add_argument("company_id", type=int)
     commands.add_parser("drafts", help="list drafts")
+    dashboard = commands.add_parser("dashboard", help="open the dashboard on this computer")
+    dashboard.add_argument("--port", type=int, default=8000)
+    dashboard.add_argument("--demo", action="store_true", help="made-up companies and prewritten drafts, no key needed")
     show = commands.add_parser("show", help="print one draft")
     show.add_argument("draft_id", type=int)
     return parser
@@ -53,6 +56,8 @@ def _print_draft(draft: Draft) -> None:
     print(f"Subject: {draft.subject}\n\n{draft.body_plain}\n")
     if draft.fact_check_notes:
         print("Fact check failed. Do not use as it is:\n" + draft.fact_check_notes)
+    elif draft.status == EDITED:
+        print("Edited after the fact check; only the rules were run again. Nothing has been sent.")
     else:
         print("Fact check passed. Read it yourself before using it; nothing has been sent.")
 
@@ -75,10 +80,7 @@ def run(args: argparse.Namespace, session: Session, llm: LLMProvider | None, htt
         target = session.get(Company, args.company_id)
         if target is None:
             raise DraftError(f"No company with id {args.company_id}. See: hirepilot companies")
-        settings = get_settings()
-        if llm is None and not (settings.gemini_api_key or settings.groq_api_key):
-            raise DraftError("Drafting needs a model: set GEMINI_API_KEY (or GROQ_API_KEY) in .env.")
-        written = write_draft(session, llm or get_llm_provider(), profile, target)
+        written = write_draft(session, llm or _model(), profile, target)
         _print_draft(written.draft)
         return 1 if written.problems else 0
     elif args.command == "drafts":
@@ -92,11 +94,39 @@ def run(args: argparse.Namespace, session: Session, llm: LLMProvider | None, htt
     return 0
 
 
+def _model() -> LLMProvider:
+    settings = get_settings()
+    if not (settings.gemini_api_key or settings.groq_api_key):
+        raise DraftError("Drafting needs a model: set GEMINI_API_KEY (or GROQ_API_KEY) in .env.")
+    return get_llm_provider()
+
+
+def serve_dashboard(port: int, demo: bool) -> int:
+    import uvicorn  # only this command needs a web server
+
+    from hirepilot.dashboard import demo as sample
+    from hirepilot.dashboard.app import create_app
+
+    if demo:
+        app = create_app(sample.demo_engine(), sample.PROFILE, sample.demo_model, demo=True)
+    else:
+        app = create_app(_ready_engine(), load_profile(get_settings().profile_file), _model)
+    print(f"Dashboard: http://127.0.0.1:{port}  (stop with Ctrl+C)", flush=True)
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+    return 0
+
+
 def main(argv: list[str] | None = None, llm: LLMProvider | None = None, http: httpx.Client | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):  # job posts contain characters a Windows console may lack
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
     args = _parser().parse_args(argv)
+    if args.command == "dashboard":
+        try:
+            return serve_dashboard(args.port, args.demo)
+        except ProfileError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
     client = http or httpx.Client(timeout=60, headers={"User-Agent": "hirepilot"})
     try:
         with Session(_ready_engine()) as session:
