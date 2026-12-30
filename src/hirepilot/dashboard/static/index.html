@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HirePilot</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <h1>HirePilot</h1>
+  <p id="demo" hidden>Demo: companies and drafts are made up, and no model is called.</p>
+  <p class="promise">HirePilot never sends email. You copy a draft and send it yourself.</p>
+</header>
+<p id="error" role="alert" hidden></p>
+<div id="layout">
+  <nav aria-label="Companies">
+    <label for="search">Companies <span id="count"></span></label>
+    <input id="search" type="search" placeholder="Name, role or skill">
+    <label class="check"><input id="has-email" type="checkbox"> Only with an address in the post</label>
+    <ul id="companies"></ul>
+    <p id="none" hidden></p>
+  </nav>
+  <main id="main" hidden tabindex="-1">
+    <div class="title">
+      <button id="back" class="quiet">All companies</button>
+      <h2 id="name"></h2>
+      <p id="to"></p>
+    </div>
+    <div class="columns">
+      <section id="draft-area" aria-label="Draft">
+        <div id="editor" hidden>
+          <p id="verdict"></p>
+          <ul id="problems"></ul>
+          <label for="subject">Subject</label>
+          <input id="subject" maxlength="255">
+          <label for="body">Email</label>
+          <textarea id="body" rows="14" maxlength="20000"></textarea>
+        </div>
+        <p id="no-draft" hidden>No draft yet. A draft uses only the facts and the job post shown here.</p>
+        <div class="actions">
+          <button id="copy">Copy email</button>
+          <button id="save" class="quiet">Save changes</button>
+          <button id="write" class="quiet">Write a draft</button>
+          <span id="done" role="status"></span>
+        </div>
+      </section>
+      <aside>
+        <h3>Facts this draft may use</h3>
+        <ul id="facts"></ul>
+        <h3>Job post</h3>
+        <p id="post"></p>
+        <a id="source" target="_blank" rel="noopener noreferrer">Open the post</a>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

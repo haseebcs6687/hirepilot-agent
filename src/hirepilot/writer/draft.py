@@ -19,6 +19,7 @@ from hirepilot.writer.factcheck import check_rules, judge, parse_json
 
 PENDING = "pending_review"
 REJECTED = "rejected_fact_check"
+EDITED = "edited"  # changed by the user: only the rules were run again
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 
 SYSTEM_PROMPT = """You draft a short cold email from a job applicant to a company that posted a job.
@@ -83,6 +84,29 @@ def assemble(profile: Profile, company: str, body: str) -> str:
     tone = profile.tone_preferences
     greeting = tone.include_salutation.replace("{first_name}", f"{company} team")
     return f"{greeting}\n\n{body.strip()}\n\n{tone.closing.strip()}"
+
+
+def _without_frame(profile: Profile, draft: Draft, text: str) -> str:
+    """The text without the greeting and sign-off, which are not claims."""
+    greeting, closing = assemble(profile, draft.company.name, "\0").split("\0")
+    return text.strip().removeprefix(greeting.strip()).removesuffix(closing.strip()).strip()
+
+
+def edit_draft(profile: Profile, draft: Draft, subject: str, body: str) -> Draft:
+    """Store the user's version and run the rules on it. The judge's verdict no longer applies."""
+    subject, body = subject.strip(), body.replace("\r\n", "\n").strip()
+    if (subject, body) == (draft.subject, draft.body_plain):
+        return draft
+    used = set((draft.proof_point_used or "").split(", "))
+    claims = [p.claim for p in profile.proof_points if p.key in used]
+    max_words = profile.tone_preferences.length_words_max + len(subject.split())
+    text = f"{subject}\n{_without_frame(profile, draft, body)}"
+    problems = check_rules(text, claims, draft.company.description or "", max_words)
+    draft.subject, draft.body_plain = subject, body
+    draft.fact_check_passed = False
+    draft.fact_check_notes = "\n".join(problems) or None
+    draft.status = REJECTED if problems else EDITED
+    return draft
 
 
 def write_draft(session: Session, llm: LLMProvider, profile: Profile, company: Company) -> Written:

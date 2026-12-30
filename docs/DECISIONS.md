@@ -87,3 +87,11 @@ This document logs all fundamental technical decisions, design choices, trade-of
   - Deduplication: exactly one person contacted per company.
   - Exactly one follow-up max, immediately cancelled if a reply is detected.
 - **Consequences**: Maximum inbox deliverability, human-like appearance, and high response rates without damaging sender domain reputation.
+
+---
+
+### ADR-009: A Small Starlette Dashboard Instead of FastAPI and Streamlit
+- **Status**: Accepted
+- **Context**: The original plan had two servers, FastAPI for the API and Streamlit for the interface. The dashboard needs a list, an editor and a few JSON routes.
+- **Decision**: One Starlette app with static files, bound to `127.0.0.1`. It checks the Host header, the Origin and the content type, so other websites cannot use it. It has no route that sends email.
+- **Consequences**: One process and two new dependencies (`starlette`, `uvicorn`). There is no login, so it must not be exposed to a network.

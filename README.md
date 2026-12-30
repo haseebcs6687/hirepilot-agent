@@ -5,8 +5,12 @@
 A local assistant for job outreach: it is meant to find companies that are hiring and **draft** an
 email for each, using only facts from your profile, for you to read and send yourself.
 
-> **Work in progress.** Discovery and drafting work from the command line. There is no sending code:
-> you read each draft and send it yourself.
+> **Work in progress.** Discovery works from the command line; drafting works there and in a local
+> dashboard. There is no sending code: you read each draft and send it yourself.
+
+![Dashboard: a draft rejected because it contains a number that is not in the profile](docs/dashboard.png)
+
+*Demo data. The companies and the draft are made up; the rule that rejected it is the real one.*
 
 ## What works
 
@@ -15,10 +19,12 @@ email for each, using only facts from your profile, for you to read and send you
   wrote it in the post; none is guessed.
 - **Drafts** built from at most two proof points from your profile, then a **fact check**. A draft
   that fails is stored as rejected, with the reasons.
+- **Dashboard** on your own computer: search the saved companies, write, edit and copy drafts, and see
+  why a draft was rejected.
 - A provider layer (Gemini, a lighter Gemini model, then Groq if you give it a key) with retries and
   a per-minute rate limiter, settings from `.env`, SQLite storage and a pre-commit secret check.
 
-Not built: finding people, verifying addresses, sending, follow-ups, reply tracking, a dashboard.
+Not built: finding people, verifying addresses, sending, follow-ups, reply tracking.
 
 ## Use
 
@@ -29,7 +35,15 @@ hirepilot companies
 hirepilot draft 1                  # calls a model
 hirepilot drafts
 hirepilot show 1
+hirepilot dashboard                # http://127.0.0.1:8000
 ```
+
+To try the dashboard without a key or a profile, run `hirepilot dashboard --demo`. It uses made-up
+companies and prewritten drafts, calls no model and does not touch your database.
+
+Saving an edit runs the rules again, but not the judge. The dashboard listens on `127.0.0.1` only and
+refuses changes that come from other websites. It has no login, so any program or person using your
+computer can open it while it runs.
 
 One run on 30 December 2026 with the example profile (`--limit 500`, without `--remote`): the December 2026 thread had 224 posts, 101
 matched, 92 new companies were saved and 44 of those had a contact address in the post. Matching is
